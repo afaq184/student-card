@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Trophy, TrendingUp, Download, Printer, Medal, Star } from "lucide-react";
+import jsPDF from "jspdf";
+import studentData from "@/data/studentData";
 
 const examResults = {
   "midterm-2024": {
@@ -91,8 +93,115 @@ export default function Results() {
   };
 
   const handleDownload = () => {
-    // In a real app, this would generate and download a PDF
-    alert("PDF download feature would be implemented here!");
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const left = 12;
+    const right = pageWidth - 12;
+    const tableWidth = right - left;
+
+    let y = 15;
+
+    doc.setDrawColor(25, 25, 25);
+    doc.rect(left, y, tableWidth, 275);
+
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("DETAILED MARKS CERTIFICATE (DMC)", pageWidth / 2, y + 8, { align: "center" });
+
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Examination: ${currentResult.examName}`, left + 3, y + 18);
+    doc.text(`Date: ${currentResult.examDate}`, left + 3, y + 25);
+    doc.text(`Student Name: ${studentData.fullName}`, left + 3, y + 32);
+    doc.text(`Roll No: ${studentData.rollNumber}`, right - 68, y + 32);
+    doc.text(`Class: ${studentData.class} - Section ${studentData.section}`, left + 3, y + 39);
+    doc.text(`Student ID: ${studentData.studentId}`, right - 68, y + 39);
+
+    let rowY = y + 47;
+    doc.setFont("helvetica", "bold");
+    doc.rect(left + 1, rowY, tableWidth - 2, 10);
+
+    const columns = [
+      { title: "Subject", width: 56, align: "left" as const },
+      { title: "Obtained", width: 24, align: "center" as const },
+      { title: "Total", width: 20, align: "center" as const },
+      { title: "%", width: 16, align: "center" as const },
+      { title: "Grade", width: 18, align: "center" as const },
+      { title: "Remarks", width: 50, align: "left" as const },
+    ];
+
+    let x = left + 1;
+    columns.forEach((col, index) => {
+      if (index > 0) doc.line(x, rowY, x, rowY + 10);
+      doc.text(
+        col.title,
+        col.align === "left" ? x + 2 : x + col.width / 2,
+        rowY + 6.5,
+        { align: col.align === "left" ? "left" : "center" },
+      );
+      x += col.width;
+    });
+
+    rowY += 10;
+    doc.setFont("helvetica", "normal");
+
+    currentResult.results.forEach((result, index) => {
+      const rowHeight = 10;
+      doc.rect(left + 1, rowY, tableWidth - 2, rowHeight);
+
+      let colX = left + 1;
+      columns.forEach((col, colIndex) => {
+        if (colIndex > 0) doc.line(colX, rowY, colX, rowY + rowHeight);
+
+        let cellValue = "";
+        if (colIndex === 0) cellValue = result.subject;
+        if (colIndex === 1) cellValue = String(result.obtained);
+        if (colIndex === 2) cellValue = String(result.total);
+        if (colIndex === 3) cellValue = `${((result.obtained / result.total) * 100).toFixed(1)}`;
+        if (colIndex === 4) cellValue = result.grade;
+        if (colIndex === 5) cellValue = result.remarks;
+
+        doc.text(
+          cellValue,
+          col.align === "left" ? colX + 2 : colX + col.width / 2,
+          rowY + 6.5,
+          { align: col.align === "left" ? "left" : "center" },
+        );
+        colX += col.width;
+      });
+
+      rowY += rowHeight;
+
+      if (index === currentResult.results.length - 1) {
+        doc.setFont("helvetica", "bold");
+      }
+    });
+
+    doc.rect(left + 1, rowY, tableWidth - 2, 11);
+    doc.line(left + 57, rowY, left + 57, rowY + 11);
+    doc.line(left + 81, rowY, left + 81, rowY + 11);
+    doc.line(left + 101, rowY, left + 101, rowY + 11);
+    doc.line(left + 117, rowY, left + 117, rowY + 11);
+    doc.line(left + 135, rowY, left + 135, rowY + 11);
+    doc.text("TOTAL", left + 3, rowY + 7);
+    doc.text(String(currentResult.totalObtained), left + 69, rowY + 7, { align: "center" });
+    doc.text(String(currentResult.totalMarks), left + 91, rowY + 7, { align: "center" });
+    doc.text(`${currentResult.percentage}%`, left + 109, rowY + 7, { align: "center" });
+    doc.text(currentResult.grade, left + 126, rowY + 7, { align: "center" });
+    doc.text(`Rank ${currentResult.rank}/${currentResult.outOf}`, left + 138, rowY + 7);
+
+    rowY += 20;
+    doc.setFont("helvetica", "normal");
+    doc.text("Result Status: PASS", left + 2, rowY);
+    doc.text("Teacher Signature: ____________________", left + 2, rowY + 12);
+    doc.text("Principal Signature: ____________________", right - 86, rowY + 12);
+
+    const sanitizedExamName = currentResult.examName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    doc.save(`${sanitizedExamName || "result"}-${currentResult.examDate.replace(/\s+/g, "-").toLowerCase()}.pdf`);
   };
 
   const topSubject = currentResult.results.reduce((top, current) => 

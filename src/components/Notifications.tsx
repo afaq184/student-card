@@ -2,52 +2,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { 
   Bell, 
-  MessageSquare, 
   AlertCircle
 } from "lucide-react";
-
-const teacherAdvice = [
-  {
-    id: 1,
-    teacher: "Mrs. Anderson",
-    subject: "Mathematics",
-    advice: "Focus on practicing quadratic equations. Your problem-solving skills are improving!",
-    date: "2025-01-15",
-    priority: "high"
-  },
-  {
-    id: 2,
-    teacher: "Mr. Rodriguez",
-    subject: "Physics",
-    advice: "Great work on the lab report! Consider joining the Science Club to enhance your practical skills.",
-    date: "2025-01-12",
-    priority: "medium"
-  },
-  {
-    id: 3,
-    teacher: "Ms. Thompson",
-    subject: "English Literature",
-    advice: "Your essay writing has shown remarkable improvement. Keep up the creative thinking!",
-    date: "2025-01-10",
-    priority: "low"
-  },
-  {
-    id: 4,
-    teacher: "Dr. Williams",
-    subject: "Chemistry",
-    advice: "Excellent lab safety practices! Your attention to detail in experiments is commendable.",
-    date: "2025-01-08",
-    priority: "medium"
-  },
-  {
-    id: 5,
-    teacher: "Mr. Davis",
-    subject: "History",
-    advice: "Your research skills have improved significantly. Consider participating in the History Fair.",
-    date: "2025-01-05",
-    priority: "low"
-  }
-];
 
 const schoolNotifications = [
   {
@@ -101,15 +57,6 @@ const schoolNotifications = [
 ];
 
 export default function Notifications() {
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'high': return 'text-red-600 bg-red-100';
-      case 'medium': return 'text-yellow-600 bg-yellow-100';
-      case 'low': return 'text-green-600 bg-green-100';
-      default: return 'text-gray-600 bg-gray-100';
-    }
-  };
-
   const getTypeColor = (type: string) => {
     switch (type) {
       case 'payment': return 'text-red-600 bg-red-100';
@@ -129,22 +76,11 @@ export default function Notifications() {
         <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
           Notifications Center
         </h1>
-        <p className="text-muted-foreground">Stay updated with teacher advice and school announcements</p>
+        <p className="text-muted-foreground">Stay updated with urgent items and school announcements</p>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-        {/* Total Teacher Advice Card */}
-        <Card className="bg-gradient-card shadow-card hover:shadow-elegant transition-all duration-300">
-          <CardContent className="p-2 text-center">
-            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-1">
-              <MessageSquare className="h-4 w-4 text-blue-600" />
-            </div>
-            <h3 className="text-xs font-semibold text-gray-800 mb-1">Total Teacher Advice</h3>
-            <p className="text-lg font-bold text-gray-800">{teacherAdvice.length}</p>
-          </CardContent>
-        </Card>
-
+      <div className="grid grid-cols-2 gap-2">
         {/* Urgent Items Card */}
         <Card className="bg-gradient-card shadow-card hover:shadow-elegant transition-all duration-300">
           <CardContent className="p-2 text-center">
@@ -175,41 +111,8 @@ export default function Notifications() {
         </Card>
       </div>
 
-      {/* Content in Two-Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Teacher Advice */}
-        <Card className="bg-gradient-card shadow-card hover:shadow-elegant transition-all duration-300">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-primary" />
-              Teacher Advice
-            </CardTitle>
-            <CardDescription>Personalized guidance and feedback from your teachers</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {teacherAdvice.map((advice) => (
-                <div key={advice.id} className="p-4 rounded-lg bg-muted/50 hover:bg-muted transition-colors border-l-4 border-primary">
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-sm">{advice.teacher}</span>
-                      <Badge variant="outline" className="text-xs">{advice.subject}</Badge>
-                    </div>
-                    <Badge 
-                      className={`text-xs px-2 py-1 rounded-full ${getPriorityColor(advice.priority)}`}
-                    >
-                      {advice.priority}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">{advice.advice}</p>
-                  <p className="text-xs text-muted-foreground">{advice.date}</p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* School Notifications */}
+      {/* School Notifications */}
+      <div>
         <Card className="bg-gradient-card shadow-card hover:shadow-elegant transition-all duration-300">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
